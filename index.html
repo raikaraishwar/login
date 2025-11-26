@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Horizon | Registration</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- NEW DESIGN CSS --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Exo 2', sans-serif; }
+
+        body {
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            /* Animated Background Gradient */
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            padding: 20px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glass Container */
+        .container {
+            position: relative; width: 100%; max-width: 650px;
+            background: rgba(0, 0, 0, 0.6); /* Darker background */
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            padding: 45px 35px;
+            animation: slideIn 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            overflow: hidden;
+        }
+
+        /* Top Glowing Border Line */
+        .container::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+            background: linear-gradient(90deg, #ff8c00, #ff0080);
+        }
+
+        h2 { 
+            color: #fff; text-align: center; font-size: 2rem; margin-bottom: 25px; 
+            font-weight: 700; letter-spacing: 1px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        /* Tabs */
+        .tabs { 
+            display: flex; gap: 15px; margin-bottom: 35px; 
+            background: rgba(255,255,255,0.05); padding: 5px; border-radius: 12px;
+        }
+        .tab-btn { 
+            flex: 1; padding: 12px; border: none; background: transparent; 
+            color: #ccc; border-radius: 8px; cursor: pointer; 
+            font-weight: 600; transition: all 0.4s ease; text-transform: uppercase; font-size: 0.85rem;
+        }
+        .tab-btn.active { 
+            background: linear-gradient(90deg, #ff8c00, #ff0080); 
+            color: #fff; 
+            box-shadow: 0 5px 15px rgba(255, 0, 128, 0.4);
+        }
+
+        /* Form Inputs */
+        form { display: grid; gap: 20px; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        .input-group { position: relative; }
+        .input-group input, .input-group select {
+            width: 100%; padding: 12px 15px; font-size: 15px; color: #fff;
+            border: 2px solid rgba(255,255,255,0.1); border-radius: 10px;
+            outline: none; background: rgba(255,255,255,0.03);
+            transition: 0.3s;
+        }
+        .input-group label {
+            position: absolute; top: 50%; left: 15px; transform: translateY(-50%);
+            font-size: 14px; color: #aaa; pointer-events: none; transition: 0.3s;
+            background: transparent; padding: 0 5px;
+        }
+
+        /* Focus Effects */
+        .input-group input:focus, .input-group select:focus {
+            border-color: #ff0080;
+            background: rgba(255,255,255,0.08);
+        }
+        .input-group input:focus ~ label, .input-group input:valid ~ label, 
+        .input-group select:focus ~ label, .input-group select:valid ~ label {
+            top: 0; transform: translateY(-50%); font-size: 11px; 
+            color: #ff8c00; background: #1a1a1a;
+        }
+
+        select option { background-color: #1a1a1a; color: white; }
+
+        /* Main Button */
+        .action-btn {
+            width: 100%; padding: 16px; 
+            background: linear-gradient(135deg, #ff8c00, #ff0080);
+            border: none; border-radius: 50px; color: #fff; 
+            font-size: 16px; font-weight: 700; letter-spacing: 1px;
+            text-transform: uppercase; cursor: pointer; transition: 0.4s; 
+            margin-top: 15px; box-shadow: 0 10px 20px rgba(255, 0, 128, 0.3);
+        }
+        .action-btn:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 15px 30px rgba(255, 0, 128, 0.5); 
+        }
+        .action-btn:disabled { background: #555; transform: none; box-shadow: none; cursor: not-allowed;}
+
+        /* Ticket Design */
+        #ticket-view { 
+            display: none; text-align: center; margin-top: 10px;
+            background: #fff; color: #000; border-radius: 15px; padding: 0; overflow: hidden;
+            box-shadow: 0 0 30px rgba(255,255,255,0.2);
+        }
+        .ticket-header {
+            background: linear-gradient(90deg, #ff8c00, #ff0080);
+            padding: 15px; color: white;
+        }
+        .ticket-title { font-weight: 800; letter-spacing: 2px; font-size: 1.2rem; }
+        .ticket-body { padding: 30px; }
+        #qrcode { display: flex; justify-content: center; margin: 15px 0; }
+        #qrcode img { border: 5px solid #000; padding: 5px; border-radius: 5px; }
+
+        /* Scanner Area */
+        #verify-section { display: none; text-align: center; }
+        #reader { 
+            width: 100%; border: none; border-radius: 15px; overflow: hidden; 
+            box-shadow: 0 0 20px #ff0080; margin-bottom: 20px; 
+        }
+        .scan-result { padding: 15px; border-radius: 8px; margin-top: 15px; display: none; font-weight: bold; }
+        .scan-success { background: #d4edda; color: #155724; border-left: 5px solid #28a745; }
+        .scan-error { background: #f8d7da; color: #721c24; border-left: 5px solid #dc3545; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 600px) { .row { grid-template-columns: 1fr; } .container { padding: 30px 20px; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('register')"><i class="fas fa-user-plus"></i> Register</button>
+            <button class="tab-btn" onclick="switchTab('verify')"><i class="fas fa-camera"></i> Admin Verify</button>
+        </div>
+
+        <div id="register-section">
+            <h2>Event Registration</h2>
+            <form id="regForm">
+                <input type="hidden" name="action" value="register">
+                <div class="input-group">
+                    <input type="text" name="Name" required>
+                    <label>Full Name</label>
+                </div>
+                <div class="row">
+                    <div class="input-group">
+                        <input type="number" name="Age" required>
+                        <label>Age</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="date" name="DOB" required style="color:rgba(255,255,255,0.9)">
+                        <label style="top:0; transform:translateY(-50%); font-size:11px; color:#ff8c00; background:#1a1a1a;">Date of Birth</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <input type="text" name="Year" required>
+                    <label>Year / Semester</label>
+                </div>
+                <div class="input-group">
+                    <select name="Branch" required>
+                        <option value="" disabled selected></option>
+                        <option value="CSE">CSE</option><option value="ISE">ISE</option><option value="ECE">ECE</option>
+                        <option value="ME">ME</option><option value="CV">CV</option><option value="AI">AI</option><option value="Biotech">Biotech</option>
+                    </select>
+                    <label>Branch</label>
+                </div>
+                <div class="row">
+                    <div class="input-group"><input type="text" name="Place" required><label>Place</label></div>
+                    <div class="input-group"><input type="text" name="Taluk" required><label>Taluk</label></div>
+                </div>
+                <div class="input-group"><input type="text" name="District" required><label>District</label></div>
+                <div class="row">
+                    <div class="input-group"><input type="tel" name="Phone" pattern="[0-9]{10}" required><label>Phone Number</label></div>
+                    <div class="input-group"><input type="email" name="Email" required><label>Email Address</label></div>
+                </div>
+                <button type="submit" class="action-btn" id="regBtn">Generate Pass <i class="fas fa-arrow-right"></i></button>
+            </form>
+
+            <div id="ticket-view">
+                <div class="ticket-header">
+                    <div class="ticket-title">OFFICIAL EVENT PASS</div>
+                </div>
+                <div class="ticket-body">
+                    <h2 id="tName" style="color: #333; margin:0; text-shadow:none;"></h2>
+                    <p style="color:#666; font-size: 0.9rem;">Scan code at entry</p>
+                    <div id="qrcode"></div>
+                    <div id="tUid" style="font-family:'Montserrat'; font-weight:700; color:#ff0080; letter-spacing:2px; margin-top:5px;"></div>
+                    <button onclick="location.reload()" class="action-btn" style="margin-top:20px; font-size:12px; padding:10px;">Register Another</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="verify-section">
+            <h2><i class="fas fa-qrcode"></i> Scan Ticket</h2>
+            <div id="reader"></div>
+            <div id="scan-result" class="scan-result"></div>
+            <button onclick="startScanner()" class="action-btn">Activate Camera</button>
+            <button onclick="stopScanner()" class="action-btn" style="background: #333; box-shadow:none; border:1px solid #555;">Stop Camera</button>
+        </div>
+    </div>
+
+    <script>
+        // -----------------------------------------------------------
+        // ⚠️ PASTE YOUR GOOGLE SCRIPT URL BELOW
+        // -----------------------------------------------------------
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyU_fBzDZFcfgHiEb3nP9SvaqpaGicWKiyjFuwxm9rT24z0ZSw6JevIhz0V0xjEzOmTNA/exec'; 
+        // -----------------------------------------------------------
+
+        let html5QrcodeScanner;
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if(tab === 'register') {
+                document.getElementById('register-section').style.display = 'block';
+                document.getElementById('verify-section').style.display = 'none';
+                document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+                stopScanner();
+            } else {
+                document.getElementById('register-section').style.display = 'none';
+                document.getElementById('verify-section').style.display = 'block';
+                document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+            }
+        }
+
+        const regForm = document.getElementById('regForm');
+        regForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const btn = document.getElementById('regBtn');
+            const originalText = btn.innerText;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Processing...';
+            btn.disabled = true;
+
+            fetch(SCRIPT_URL, { method: 'POST', body: new FormData(regForm) })
+            .then(res => res.json())
+            .then(data => {
+                if(data.result === 'success') {
+                    regForm.style.display = 'none';
+                    document.getElementById('ticket-view').style.display = 'block';
+                    document.getElementById('tName').innerText = data.name;
+                    document.getElementById('tUid').innerText = data.id;
+                    new QRCode(document.getElementById("qrcode"), { text: data.id, width: 160, height: 160 });
+                } else {
+                    alert("⚠️ REGISTRATION FAILED:\n" + data.error);
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                }
+            })
+            .catch(err => {
+                alert("Network Error. Check Script URL.");
+                btn.innerText = originalText;
+                btn.disabled = false;
+            });
+        });
+
+        function startScanner() {
+            document.getElementById('scan-result').style.display = 'none';
+            html5QrcodeScanner = new Html5Qrcode("reader");
+            html5QrcodeScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 250 } },
+                (decodedText) => { html5QrcodeScanner.stop(); verifyTicket(decodedText); },
+                (errorMessage) => {}
+            );
+        }
+
+        function stopScanner() {
+            if(html5QrcodeScanner) html5QrcodeScanner.stop().then(() => html5QrcodeScanner.clear());
+        }
+
+        function verifyTicket(uid) {
+            const resBox = document.getElementById('scan-result');
+            resBox.style.display = 'block';
+            resBox.className = 'scan-result';
+            resBox.style.background = '#eee';
+            resBox.style.color = '#333';
+            resBox.style.borderLeft = '5px solid #999';
+            resBox.innerHTML = 'Verifying <i class="fas fa-spinner fa-spin"></i>';
+
+            const formData = new FormData();
+            formData.append("action", "verify");
+            formData.append("uid", uid);
+
+            fetch(SCRIPT_URL, { method: 'POST', body: formData })
+            .then(res => res.json())
+            .then(data => {
+                if(data.result === 'approved') {
+                    resBox.className = 'scan-result scan-success';
+                    resBox.innerHTML = `<i class="fas fa-check-circle"></i> ACCESS GRANTED<br><span style="font-size:1.2em">${data.name}</span>`;
+                } else if (data.result === 'duplicate') {
+                    resBox.className = 'scan-result scan-error';
+                    resBox.innerHTML = `<i class="fas fa-exclamation-triangle"></i> USED TICKET<br>${data.name}`;
+                } else {
+                    resBox.className = 'scan-result scan-error';
+                    resBox.innerHTML = `<i class="fas fa-times-circle"></i> INVALID TICKET`;
+                }
+                setTimeout(() => startScanner(), 3500);
+            });
+        }
+    </script>
+</body>
+</html>
